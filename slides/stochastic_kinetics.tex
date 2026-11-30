@@ -4,8 +4,9 @@
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usetheme{SNS}
+\pdfstringdefDisableCommands{\def\translate#1{#1}}
 \title{Stochastic kinetics}
-\subtitle{From Brownian trajectories to Fokker--Planck and first passage}
+
 \author{Giuseppe Stefano Basile}
 \institute[Scuola Normale Superiore]{Scuola Normale Superiore}
 \date{}
@@ -17,7 +18,29 @@
   \href{https://doi.org/10.1021/acs.jctc.2c00181}{DOI} \quad
   \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.}}
 
+
+% 0 builds the complete deck, including the shared backup section.
+% The two lesson entry points select a single classroom deck.
+\providecommand{\lessonselection}{0}
+\newcommand{\lessonone}{%
+  \subtitle{Lesson 1. From Brownian motion to Fokker--Planck}%
+  \renewcommand{\snsfooterprefix}{Lesson 1\enspace\textperiodcentered\enspace}%
+}
+\newcommand{\lessontwo}{%
+  \subtitle{Lesson 2. First passage and molecular kinetics}%
+  \renewcommand{\snsfooterprefix}{Lesson 2\enspace\textperiodcentered\enspace}%
+}
+\newcommand{\notebookpreview}[2]{%
+  \href{https://github.com/giuseppe-stefano-basile/stochastic-kinetics-lesson/blob/main/notebooks/#1.ipynb}{%
+  \texttt{notebooks/#2.ipynb}}%
+}
+
 \begin{document}
+
+\ifnum\lessonselection=2\relax\else
+\section{Lesson 1: From Brownian motion to Fokker--Planck}
+
+\lessonone
 
 \begin{frame}[plain,noframenumbering]\titlepage\end{frame}
 
@@ -30,39 +53,27 @@
 For $\mathrm{Ca}^{2+}$, the continuous solvent coordination number $s$ tracks water occupancy near the ion.
 \medskip
 
-\textbf{Discuss.} The curve describes equilibrium occupancy. Which coordination states could define an exchange event? What sets its time scale?
+\textbf{Discuss.} Which coordination states are populated at equilibrium? How could two liquids with the same free-energy profile have different exchange times?
+
+\medskip
+We will model fluctuations and drift along a coordinate to connect structure to dynamics.
 \end{columns}
 \sagresticredit{1}
 \end{frame}
 
-\begin{frame}{A committor test for the coordination number}
-\begin{columns}[c,onlytextwidth]
-\column{.42\textwidth}
-\centering
-\includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{figures/sagresti2022-fig6.png}
-\column{.54\textwidth}
-For $\mathrm{Hg}^{2+}$, the authors launched MD replicas from configurations selected near each of two barrier tops.
-\medskip
-
-Each histogram shows the spread of estimated committors across starting configurations at one barrier.
-\medskip
-
-\textbf{Discuss.} Here $q$ is the chance of reaching product first. What does the spread in $q$ tell us about using $s$ alone?
-\end{columns}
-\sagresticredit{6}
-\end{frame}
-
-\begin{frame}{Route through the lesson}
+\begin{frame}{What does a free-energy profile leave open?}
 \begin{enumerate}
-\item Use ion--water exchange to identify what a kinetic model must explain.
-\item Check how random steps build a distribution in \texttt{00\_foundations}.
-\item Connect the Langevin equation to densities and survival in \texttt{01\_student}.
-\item Test a first-passage prediction in \texttt{03\_kinetics\_investigation}.
+\item Use Brownian paths to see how random increments shape a distribution.
+\item Add drift and predict the relaxation of a particle in a harmonic well.
+\item Derive the equation for the ensemble density and test equilibrium in a double well.
 \end{enumerate}
-The backup section after the closing discussion contains longer derivations and optional extensions.
+\begin{block}{Question for the lesson}
+If two systems have the same equilibrium density, what could make their trajectories evolve at different speeds?
+\end{block}
 \end{frame}
 
-\section{From random paths to probability densities}
+\subsection{Random paths and ensemble statistics}
+
 \begin{frame}{A probability density is not a probability}
 A random variable $X$ has density $p(x)$ when
 \[\Pr(c<X<d)=\int_c^d p(x)\,\dd x,\qquad \int p(x)\,\dd x=1.\]
@@ -96,22 +107,6 @@ Two configurations can share a coordination number yet differ in their solvent g
 \end{block}
 \end{frame}
 
-\begin{frame}{Chapman--Kolmogorov: sum over the intermediate state}
-For $t_1<t_2<t_3$, the Markov property and the law of total probability give
-\[
-\begin{aligned}
-&P_{1|1}(x_3,t_3\mid x_1,t_1)\\[-.2ex]
-&=\int P_{1|1}(x_3,t_3\mid x_2,t_2)
-             P_{1|1}(x_2,t_2\mid x_1,t_1)\,\dd x_2.
-\end{aligned}
-\]
-If the dynamics are time homogeneous, the transition density depends on the lag:
-\[
-p_{t+s}(y\mid x)=\int p_t(y\mid z)\,p_s(z\mid x)\,\dd z.
-\]
-In data, compare the directly estimated transition over $t+s$ with the composed estimate. Agreement at chosen lags supports the model at those lags.
-\end{frame}
-
 \begin{frame}{Brownian motion: the noise model}
 Standard Brownian motion $W_t$ has independent increments
 \[\Delta W=W_{t+\Delta t}-W_t\sim\mathcal N(0,\Delta t).\]
@@ -126,17 +121,19 @@ A single path fluctuates. The ensemble variance grows linearly in time.
 \begin{block}{Units and prediction}$[D]=\mathrm{length}^2/\mathrm{time}$. What happens if $D$ doubles?\end{block}
 \end{frame}
 
-\begin{frame}{Notebook 1 | Brownian paths and ensemble variance}
-\begin{block}{Open the notebook}
-\texttt{notebooks/00\_foundations.ipynb}\par
-Section 2. Run the Brownian paths cell.
+\begin{frame}{Notebook 1A | Populations and Brownian paths}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{00_foundations}{00\_foundations}\par
+Run the setup, then work through sections 1--2.
 \end{block}
 \begin{enumerate}
-\item Compare several paths with the ensemble variance and its prediction $2Dt$.
-\item Predict how the slope changes when $D$ doubles. Change that parameter and rerun.
+\item Compare the sample standard deviation with the standard error of the mean as the sample size changes.
+\item Compare individual Brownian paths with the ensemble variance. Double $D$ and check the slope against $2D$.
 \end{enumerate}
-\textbf{Bring back.} Explain how a zero mean displacement can coexist with a growing spread.
+\textbf{Bring back.} Explain why the mean can stay fixed while the cloud of positions spreads.
 \end{frame}
+
+\subsection{Drift and relaxation}
 
 \begin{frame}{Overdamped Langevin equation}
 For constant mobility $\mu=1/\zeta$, define $D=\mu k_BT$ and $\beta=(k_BT)^{-1}$. Then
@@ -150,6 +147,27 @@ The first term is drift. The second describes diffusion. $F$ is the modeled free
 \begin{itemize}\item Evaluate coefficients at the start of each step: It\^o convention.\item Draw independent standard normal $\xi_n$ values.\item Discretization introduces error: repeat at smaller $\Delta t$.\end{itemize}
 A finite ensemble also produces sampling uncertainty. These are distinct errors.
 \end{frame}
+
+\begin{frame}{Exactly solvable check: harmonic confinement}
+Take $F(x)=\tfrac12\kappa x^2$ and $\lambda=D\beta\kappa$. For fixed $X_0=x_0$,
+\[\E[X_t]=x_0e^{-\lambda t},\quad \mathrm{Var}(X_t)=\frac{D}{\lambda}(1-e^{-2\lambda t}).\]
+\begin{itemize}\item At long times, $\mathrm{Var}(X)=1/(\beta\kappa)$.\item At fixed $F$ and $T$, $D$ changes relaxation time $1/\lambda$.\end{itemize}
+\textbf{Notebook:} compare simulated moments to these exact curves.
+\end{frame}
+
+\begin{frame}{Notebook 1B | Harmonic relaxation}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{00_foundations}{00\_foundations}\par
+Continue to section 3.
+\end{block}
+\begin{enumerate}
+\item Compare the simulated mean and variance with their analytic curves.
+\item Double $D$ at fixed $\beta$ and $\kappa$. Compare the relaxation time and the equilibrium variance.
+\end{enumerate}
+\textbf{Bring back.} Name the quantity that changes and the quantity that stays fixed.
+\end{frame}
+
+\subsection{Forward equation and equilibrium}
 
 \begin{frame}{From a stochastic path to a density equation}
 For $\dd X=a(X)\dd t+\sqrt{2D}\,\dd W$, the conditional mean increment is $a\Delta t$ and its leading second moment is $2D\Delta t$.
@@ -172,7 +190,6 @@ For constant $D$, with drift $a=-D\beta F'$,
 A normalizable zero-current equilibrium is $p_{\mathrm{eq}}(x)=Z^{-1}e^{-\beta F(x)}$.
 \end{frame}
 
-\section{First passage in a double well}
 \begin{frame}{The double-well free energy}
 \begin{columns}
 \column{0.46\textwidth}
@@ -187,23 +204,76 @@ Simulate a trajectory and compare its histogram with $e^{-\beta F}/Z$.
 \end{columns}
 \end{frame}
 
-\begin{frame}{Notebook 2 | The double well at equilibrium}
-\begin{block}{Open the notebook}
-\texttt{notebooks/01\_student.ipynb}\par
-Run the setup, then use section 3 and Task 3.
+\begin{frame}{Notebook 1C | Equilibrium in the double well}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{01_student}{01\_student}\par
+Run the setup, then go to section 3, Task 3.
 \end{block}
 \begin{enumerate}
-\item Locate the minima and the barrier in the free-energy profile.
-\item Overlay the normalized Boltzmann curve on the trajectory histogram after burn-in.
+\item Locate the two minima and the barrier. Plot a histogram after burn-in.
+\item Overlay the normalized Boltzmann curve $e^{-\beta F}/Z$. Inspect how often the path visits each well.
 \end{enumerate}
-\textbf{Bring back.} Say what the histogram measures and why a finite trajectory may sample the wells unevenly.
+\textbf{Bring back.} Explain why one finite trajectory can sample the wells unevenly.
 \end{frame}
 
 \begin{frame}{Same equilibrium, different kinetics}
 At fixed $F$ and $T$, replace $D$ by $cD$:
-\begin{itemize}\item $p_{\mathrm{eq}}$ is unchanged.\item The generator is multiplied by $c$.\item First-passage times scale by $1/c$.\end{itemize}
+\begin{itemize}\item $p_{\mathrm{eq}}$ is unchanged.\item The generator is multiplied by $c$.\item The characteristic relaxation times scale by $1/c$.\end{itemize}
 \begin{block}{Discuss}What does an equilibrium free-energy surface tell us? What information is still needed for a time scale?\end{block}
 \end{frame}
+
+\begin{frame}{From equilibrium populations to arrival times}
+\begin{itemize}
+\item Drift and diffusion specify how the trajectory evolves.
+\item The forward equation predicts how an ensemble density moves.
+\item The equilibrium density gives relative occupancy in the wells.
+\end{itemize}
+\begin{block}{Question for Lesson 2}
+Start every trajectory in the left well. What counts as reaching the right well, and how long does it take on average?
+\end{block}
+\end{frame}
+\fi
+
+\ifnum\lessonselection=1\relax\else
+\section{Lesson 2: First passage and molecular kinetics}
+
+\lessontwo
+
+\setcounter{framenumber}{0}
+
+\begin{frame}[plain,noframenumbering]\titlepage\end{frame}
+
+\begin{frame}{A committor test for the coordination number}
+\begin{columns}[c,onlytextwidth]
+\column{.42\textwidth}
+\centering
+\includegraphics[width=\linewidth,height=.66\textheight,keepaspectratio]{figures/sagresti2022-fig6.png}
+\column{.54\textwidth}
+For $\mathrm{Hg}^{2+}$, the authors launched MD replicas from configurations selected near each of two barrier tops.
+\medskip
+
+Each histogram shows the spread of estimated committors across starting configurations at one barrier.
+\medskip
+
+\textbf{Discuss.} What might explain the spread in the estimated chance of reaching the product basin first?
+
+\medskip
+We will distinguish that probability from the mean arrival time and test a kinetic prediction for a specified event.
+\end{columns}
+\sagresticredit{6}
+\end{frame}
+
+\begin{frame}{Which state first, and how long to get there?}
+\begin{itemize}
+\item A \textbf{committor} asks whether the trajectory reaches $B$ before reaching $A$.
+\item A \textbf{first-passage time} measures how long it takes to reach a specified target under a specified boundary rule.
+\end{itemize}
+\begin{block}{Today's experiment}
+Start from the left well, reflect on the far left, and stop on first reaching the right-hand target. Compare simulated arrival times with two model calculations.
+\end{block}
+\end{frame}
+
+\subsection{First passage and survival}
 
 \begin{frame}{First-passage time: define the experiment}
 Start at $x_0$, reflect at $a$, and absorb at target $b$:
@@ -224,6 +294,15 @@ Start at $x_0$, reflect at $a$, and absorb at target $b$:
 \vspace{.4cm}First hit of $b$ defines the event. A first hit of the barrier is a different event and can give a different MFPT.
 \end{frame}
 
+\begin{frame}{Probability loss equals first-passage flux}
+Let $p(x,t\mid x_0)$ be the \emph{killed} density on $a<x<b$, with reflecting $a$ and absorbing $b$.
+\[S(t\mid x_0)=\int_a^b p(x,t\mid x_0)\,\dd x.\]
+Integrating $\partial_t p=-\partial_xJ$ gives
+\[\frac{\dd S}{\dd t}=J(a,t)-J(b,t)=-J(b,t).\]
+For a regular boundary, the first-passage density is
+$\rho_\tau(t)=-S'(t)=J(b,t)$.
+\end{frame}
+
 \begin{frame}{Survival, mean time and censoring}
 Define $S(t)=\Pr(\tau_b>t)$. If the mean is finite,
 \[\E[\tau_b]=\int_0^\infty S(t)\,\dd t.\]
@@ -232,19 +311,20 @@ A no-hit trajectory at observation time $T_{\mathrm{obs}}$ is right-censored.
 This restricted mean is not necessarily the full MFPT.
 \end{frame}
 
-\begin{frame}{Notebook 3 | First hits and survival}
-\begin{block}{Open the notebook}
-\texttt{notebooks/01\_student.ipynb}\par
-Continue to section 4 and Task 4.
+\begin{frame}{Notebook 2A | First hits and survival}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{01_student}{01\_student}\par
+Run the setup and the model cell in section 3, then open section 4, Task 4.
 \end{block}
 \begin{enumerate}
-\item Run the first-passage cell with its default boundaries and inspect the survival curve.
-\item Report the censored fraction and the restricted mean. Use the supplied common observation horizon.
+\item Keep the start and boundaries fixed. Plot survival and record the restricted mean and censored fraction.
+\item Try a shorter observation horizon that is a multiple of the step size. Compare the censored fractions and restricted means.
 \end{enumerate}
-\textbf{Bring back.} Identify which part of the survival curve contributes to the restricted mean.
+\textbf{Bring back.} Explain what the data can tell us about arrivals beyond the shorter horizon. Restore the defaults before continuing.
 \end{frame}
 
-\section{Predict and test the mean time}
+\subsection{Backward equation and numerical checks}
+
 \begin{frame}{Derive the backward MFPT equation}
 Let $\tau_b$ be the first hit of $b$ and $\sigma=\min(\Delta t,\tau_b)$. The Markov property and $T(b)=0$ give the stopped first-step identity
 \[T(x)=\E_x\!\left[\sigma+T(X_\sigma)\right].\]
@@ -267,17 +347,71 @@ For $F=0$ and constant $D$, the integral reduces to
 \begin{itemize}\item $T(b)=0$ and $T'(a)=0$.\item $T$ has units of time and scales as $1/D$.\item Moving either boundary changes the experiment and its answer.\end{itemize}
 \end{frame}
 
-\begin{frame}{Notebook 4 | Test the MFPT prediction}
-\begin{block}{Open the notebook}
-\texttt{notebooks/03\_kinetics\_investigation.ipynb}\par
-Sections 1--2, then section 4, Task C.
+\begin{frame}{Notebook 2B | Check the backward solution}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{01_student}{01\_student}\par
+Continue with section 5, Task 5, using the restored section 4 output.
 \end{block}
 \begin{enumerate}
-\item Compare quadrature, grid and trajectory estimates for the same experiment.
-\item Check the censored fraction and sampling uncertainty before comparing the trajectory mean with quadrature.
-\item Predict and verify what happens to the quadrature MFPT when $D$ doubles.
+\item For the flat potential, check the boundary conditions and verify the continuum formula by quadrature.
+\item For the double well, compare quadrature with the trajectory mean for the same initial point and boundaries. State the censored fraction.
 \end{enumerate}
-\textbf{Bring back.} Explain one reason the three estimates can differ and how you would check it.
+\textbf{Bring back.} Report one analytic check and one limitation of the trajectory comparison.
+\end{frame}
+
+\begin{frame}{The same experiment, three calculations}
+\begin{itemize}
+\item \textbf{Trajectories:} sample the first-hit time and estimate a mean and uncertainty.
+\item \textbf{Backward equation:} solve the continuous model for the mean time.
+\item \textbf{Grid generator:} solve the corresponding finite-state approximation.
+\end{itemize}
+Match $F$, $D$, starting position and boundaries. Differences can reflect sampling, discretization or censoring.
+\end{frame}
+
+\begin{frame}{Why numerical comparisons can disagree}
+\begin{itemize}\item \textbf{Sampling:} finitely many independent trajectories.\item \textbf{Time step:} endpoint detection can miss crossings.\item \textbf{Grid spacing:} the finite-state model approaches the continuum on refinement.\item \textbf{Censoring:} paths not arriving before the horizon have unknown full times.\end{itemize}
+For the default teaching model, quadrature gives approximately $5.13$ in dimensionless time units.
+\end{frame}
+
+\begin{frame}{Notebook 2C | Compare three methods}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{03_kinetics_investigation}{03\_kinetics\_investigation}\par
+Run the setup, then sections 1--2. Use section 3 for a refinement check.
+\end{block}
+\begin{enumerate}
+\item Compare continuum quadrature, the grid generator and independent trajectory runs.
+\item Report what changes with grid spacing. Compare the effect of the simulation step size with the size of the sampling error.
+\end{enumerate}
+\textbf{Bring back.} Identify one numerical check that supports the comparison and one uncertainty that remains.
+\end{frame}
+
+\subsection{Model interpretation and molecular transfer}
+
+\begin{frame}{Notebook 2D | Change the kinetic experiment}
+\begin{block}{Switch to Jupyter}
+\notebookpreview{03_kinetics_investigation}{03\_kinetics\_investigation}\par
+Section 4, then the explanation prompt in section 5.
+\end{block}
+\begin{enumerate}
+\item Choose a change in barrier height, absorbing target or diffusion. Predict its effect before running the calculation.
+\item Compare the result with the baseline. If you choose $D$, verify the $1/D$ scaling at fixed $F$.
+\end{enumerate}
+\textbf{Bring back.} State what changed in the model and whether it changed the dynamics, the event definition, or both.
+\end{frame}
+
+\begin{frame}{The committor tests the reaction coordinate}
+For reactant $A$ and product $B$, the forward committor is
+\[q(x)=\Pr_x(\tau_B<\tau_A),\qquad \mathcal Lq=0.\]
+Both endpoints absorb in this splitting problem: $q(a)=0$, $q(b)=1$. For variable $D$ in equilibrium,
+\[q(x)=\frac{\int_a^x e^{\beta F(y)}/D(y)\,\dd y}{\int_a^b e^{\beta F(y)}/D(y)\,\dd y}.\]
+Compare configurations with similar $s$. A broad spread beyond the uncertainty of the replica estimates can reveal degrees of freedom that $s$ misses.
+\end{frame}
+
+\begin{frame}{From the toy model to molecules}
+For a collective variable $s(\mathbf R)$, define the equilibrium marginal and free energy
+\[p_{\rm eq}(s)=\int \dd\mathbf R\,\rho_{\rm eq}(\mathbf R)\delta[s-s(\mathbf R)],\quad F(s)=-k_BT\ln p_{\rm eq}(s)+C.\]
+Before predicting kinetics, ask:
+\begin{enumerate}\item Do $A$ and $B$ represent the desired molecular event?\item Is the projected dynamics approximately Markovian?\item Is $D(s)$ known, with units and uncertainty?\item Are predictions robust to boundaries and hidden slow coordinates?\end{enumerate}
 \end{frame}
 
 \begin{frame}{What determines the first-passage time?}
@@ -290,19 +424,38 @@ Sections 1--2, then section 4, Task C.
 To turn a free-energy profile into a kinetic prediction, specify the dynamics, the initial state and the event. Check the coordinate and validate the predicted time.
 \end{block}
 \end{frame}
+\fi
 
+\ifnum\lessonselection=0\relax
 \appendix
-\section{Backup slides}
+
 \setcounter{framenumber}{0}
+
 \renewcommand{\snsfooterprefix}{Backup\enspace B}
 
 \begin{frame}{Backup slides}
 \begin{itemize}
-\item Probability and additional stochastic-process examples
-\item It\^o calculus, adjoints and boundary terms
-\item First-passage derivations, numerical checks and rates
-\item Committors, molecular coordinates and references
+\item Foundations and forward dynamics. Chapman--Kolmogorov, stochastic calculus, generators and variable diffusion.
+\item First passage and molecular transfer. Integrating-factor steps, grid construction, rate interpretation and projection.
 \end{itemize}
+\end{frame}
+
+\section{Backup: foundations and forward dynamics}
+
+\begin{frame}{Chapman--Kolmogorov: sum over the intermediate state}
+For $t_1<t_2<t_3$, the Markov property and the law of total probability give
+\[
+\begin{aligned}
+&P_{1|1}(x_3,t_3\mid x_1,t_1)\\[-.2ex]
+&=\int P_{1|1}(x_3,t_3\mid x_2,t_2)
+             P_{1|1}(x_2,t_2\mid x_1,t_1)\,\dd x_2.
+\end{aligned}
+\]
+If the dynamics are time homogeneous, the transition density depends on the lag:
+\[
+p_{t+s}(y\mid x)=\int p_t(y\mid z)\,p_s(z\mid x)\,\dd z.
+\]
+In data, compare the directly estimated transition over $t+s$ with the composed estimate. Agreement at chosen lags supports the model at those lags.
 \end{frame}
 
 \begin{frame}{Samples, uncertainty and correlation}
@@ -326,13 +479,6 @@ For $N$ independent samples, estimate the mean and its standard error by
 An underdamped Langevin model reads
 \[\dd x=v\,\dd t,\quad m\dd v=[-U'(x)-\zeta v]\dd t+\sqrt{2\zeta k_BT}\,\dd W_t.\]
 \begin{itemize}\item $U$: potential energy, $\zeta$: friction, $T$: temperature.\item Friction and fluctuations satisfy a fluctuation--dissipation relation.\item If velocity relaxes rapidly, an overdamped position model may apply.\end{itemize}
-\end{frame}
-
-\begin{frame}{Exactly solvable check: harmonic confinement}
-Take $F(x)=\tfrac12\kappa x^2$ and $\lambda=D\beta\kappa$. For fixed $X_0=x_0$,
-\[\E[X_t]=x_0e^{-\lambda t},\quad \mathrm{Var}(X_t)=\frac{D}{\lambda}(1-e^{-2\lambda t}).\]
-\begin{itemize}\item At long times, $\mathrm{Var}(X)=1/(\beta\kappa)$.\item At fixed $F$ and $T$, $D$ changes relaxation time $1/\lambda$.\end{itemize}
-\textbf{Notebook:} compare simulated moments to these exact curves.
 \end{frame}
 
 \begin{frame}{From an SDE to short-time conditional moments}
@@ -425,14 +571,7 @@ Then $\partial_t p=\partial_x[D e^{-\beta F}\partial_x(e^{\beta F}p)]$.
 \textcolor{teal}{Line}: detailed-balance grid generator. \textcolor{orange!80!black}{Dots}: independent Euler--Maruyama paths. $F=2(x^2-1)^2$, $D=\beta=1$, $x_0=-1$; both ends reflect at $\pm2$.
 \end{frame}
 
-\begin{frame}{Probability loss equals first-passage flux}
-Let $p(x,t\mid x_0)$ be the \emph{killed} density on $a<x<b$, with reflecting $a$ and absorbing $b$.
-\[S(t\mid x_0)=\int_a^b p(x,t\mid x_0)\,\dd x.\]
-Integrating $\partial_t p=-\partial_xJ$ gives
-\[\frac{\dd S}{\dd t}=J(a,t)-J(b,t)=-J(b,t).\]
-For a regular boundary, the first-passage density is
-$\rho_\tau(t)=-S'(t)=J(b,t)$.
-\end{frame}
+\section{Backup: first passage and molecular transfer}
 
 \begin{frame}{Survival and a finite observation horizon}
 \begin{center}
@@ -450,7 +589,7 @@ Using $T'(a)=0$ yields $D(y)w(y)T'(y)=-I(y)$. Then
 \[
 T(b)-T(x_0)=\int_{x_0}^{b}T'(y)\,\dd y,
 \]
-and $T(b)=0$ gives the integral formula on the preceding slide.
+and $T(b)=0$ gives the integral formula in the main lesson.
 \end{frame}
 
 \begin{frame}{From Fokker--Planck to a grid generator}
@@ -461,20 +600,6 @@ Q_{i+1,i}=\frac{D}{h^2}e^{+\beta\Delta F_i/2}.
 \]
 With $Q_{ii}=-\sum_{j\ne i}Q_{ij}$, row probabilities satisfy $\dot p=pQ$ and $\pi_i\propto e^{-\beta F_i}$ satisfies detailed balance: $\pi_iQ_{ij}=\pi_jQ_{ji}$. For a target removed from the transient set $S$,
 \[-Q_{SS}\,\mathbf T=\mathbf 1.\]
-\end{frame}
-
-\begin{frame}{The same experiment, three calculations}
-\begin{itemize}
-\item \textbf{Trajectories:} sample the first-hit time and estimate a mean and uncertainty.
-\item \textbf{Backward equation:} solve the continuous model for the mean time.
-\item \textbf{Grid generator:} solve the corresponding finite-state approximation.
-\end{itemize}
-Match $F$, $D$, starting position and boundaries. Differences can reflect sampling, discretization or censoring.
-\end{frame}
-
-\begin{frame}{Why numerical comparisons can disagree}
-\begin{itemize}\item \textbf{Sampling:} finitely many independent trajectories.\item \textbf{Time step:} endpoint detection can miss crossings.\item \textbf{Grid spacing:} the finite-state model approaches the continuum on refinement.\item \textbf{Censoring:} paths not arriving before the horizon have unknown full times.\end{itemize}
-For the default teaching model, quadrature gives approximately $5.13$ in dimensionless time units.
 \end{frame}
 
 \begin{frame}{Exercise: make convergence measurable}
@@ -509,21 +634,6 @@ Starting at a point, drawing from equilibrium restricted to $A$, or drawing from
 \item More generally, an approximately exponential tail $S(t)\simeq A e^{-kt}$ can support an escape-rate interpretation after initial transients.
 \end{itemize}
 \small The fitted $k$ and reciprocal full MFPT need not agree for arbitrary preparations.
-\end{frame}
-
-\begin{frame}{Optional: the committor}
-For reactant $A$ and product $B$, the forward committor is
-\[q(x)=\Pr_x(\tau_B<\tau_A),\qquad \mathcal Lq=0.\]
-Boundary conditions: $q(a)=0$, $q(b)=1$. For variable $D$ in equilibrium,
-\[q(x)=\frac{\int_a^x e^{\beta F(y)}/D(y)\,\dd y}{\int_a^b e^{\beta F(y)}/D(y)\,\dd y}.\]
-\textbf{Optional extension.} MFPT asks \emph{how long}; the committor asks \emph{which state first}.
-\end{frame}
-
-\begin{frame}{From the toy model to molecules}
-For a collective variable $s(\mathbf R)$, define the equilibrium marginal and free energy
-\[p_{\rm eq}(s)=\int \dd\mathbf R\,\rho_{\rm eq}(\mathbf R)\delta[s-s(\mathbf R)],\quad F(s)=-k_BT\ln p_{\rm eq}(s)+C.\]
-Before predicting kinetics, ask:
-\begin{enumerate}\item Do $A$ and $B$ represent the desired molecular event?\item Is the projected dynamics approximately Markovian?\item Is $D(s)$ known, with units and uncertainty?\item Are predictions robust to boundaries and hidden slow coordinates?\end{enumerate}
 \end{frame}
 
 \begin{frame}{A molecular projection can hide slow variables}
@@ -562,4 +672,6 @@ Thus $F_y(y)=F_x(x)+k_BT\ln|g'(x)|+C$ for these coordinate densities.
 \item Inspired by Luca Sagresti's \href{https://github.com/lianctrl/HandsOnSession_CMLS}{HandsOnSession\_CMLS}.
 \end{itemize}
 \end{frame}
+\fi
+
 \end{document}

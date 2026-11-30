@@ -24,11 +24,12 @@ On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1` after creating
 
 ## Lesson path
 
-| Material | What to do |
-| --- | --- |
-| [Foundations notes](notes/00_foundations.ipynb) and [foundations lab](notebooks/00_foundations.ipynb) | Build intuition for distributions, Brownian paths and ensemble variance. |
-| [Student notebook](notebooks/01_student.ipynb) | Model a double well, estimate survival and compare first-passage methods. |
-| [Kinetics investigation](notebooks/03_kinetics_investigation.ipynb) | Match the model and boundaries across methods, then change the diffusion, barrier or target. |
+| Lesson | Classroom slides | Notebook work |
+| --- | --- | --- |
+| 1. From Brownian motion to Fokker–Planck | [Lesson 1 PDF](slides/lesson_1.pdf) | [Foundations lab](notebooks/00_foundations.ipynb), §§1–3. [Student notebook](notebooks/01_student.ipynb), §3. |
+| 2. First passage and molecular kinetics | [Lesson 2 PDF](slides/lesson_2.pdf) | [Student notebook](notebooks/01_student.ipynb), §§4–5. [Kinetics investigation](notebooks/03_kinetics_investigation.ipynb), §§1–5 as directed in the slides. |
+
+The [foundations notes](notes/00_foundations.ipynb) introduce the probability and stochastic-process concepts used in both lessons.
 
 The [derivations](notes/derivations.ipynb), [instructor guide](notes/instructor.ipynb), and [references](notes/references.ipynb) are Jupyter notebooks with sectioned Markdown cells and rendered equations. The [worked notebook](notebooks/02_instructor.ipynb) contains executable solutions. The [printable instructor notes](notes/Stochastic_Kinetics_Instructor_Notes.pdf) are also available as [LaTeX source](notes/Stochastic_Kinetics_Instructor_Notes.tex).
 
@@ -41,7 +42,7 @@ Inspired by Luca Sagresti's [HandsOnSession_CMLS](https://github.com/lianctrl/Ha
 
 ## Beamer slides
 
-Open the [compiled Beamer slides](slides/stochastic_kinetics.pdf) or edit [the LaTeX source](slides/stochastic_kinetics.tex). The main deck opens with molecular examples and gives explicit notebook handoffs. Additional derivations and extensions follow the **Backup slides** divider.
+Open the [compiled Beamer slides](slides/stochastic_kinetics.pdf) or edit [the LaTeX source](slides/stochastic_kinetics.tex). Each classroom PDF opens with a different figure from Sagresti et al. and marks when to switch to Jupyter. The combined PDF contains both lessons followed by a numbered **Backup** section with additional derivations and extensions.
 
 Build with XeLaTeX and a TeX distribution containing Beamer, TikZ, PGFPlots and fontspec:
 
@@ -51,6 +52,6 @@ xelatex -halt-on-error stochastic_kinetics.tex
 xelatex -halt-on-error stochastic_kinetics.tex
 ```
 
-See [SNS build and figure credits](slides/SNS_BUILD.md) for fonts and attribution.
+To build the classroom PDFs separately, use `lesson_1.tex` or `lesson_2.tex` in the same two commands. See [SNS build and figure credits](slides/SNS_BUILD.md) for fonts and attribution.
 
 For the Beamer density comparison, `python slides/generate_density_data.py` regenerates the CSV data in the working directory. The slide source embeds the displayed coordinates, so XeLaTeX can build the deck without running Python.
